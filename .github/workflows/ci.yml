@@ -16,8 +16,14 @@ jobs:
           node-version: '24'
       - run: npm test
       - run: npm run validate
-      - run: npm run package
+      - name: Build release archive
+        id: pkg
+        run: |
+          npm run package
+          VER=$(node -e "console.log(require('./manifest.json').version)")
+          echo "zip_path=dist/TubeFolders-v${VER}.zip" >> "$GITHUB_OUTPUT"
       - uses: actions/upload-artifact@v7
         with:
           name: TubeFolders-zip
-          path: dist/*.zip
+          path: ${{ steps.pkg.outputs.zip_path }}
+          archive: false

@@ -43,6 +43,17 @@ jobs:
             TAG="$REF_NAME"
           fi
           echo "tag=${TAG}" >> "$GITHUB_OUTPUT"
+      - name: Ensure git tag exists for manual dispatch
+        if: github.event_name == 'workflow_dispatch'
+        env:
+          TAG: ${{ steps.meta.outputs.tag }}
+        run: |
+          if ! git ls-remote --exit-code --tags origin "refs/tags/${TAG}" >/dev/null 2>&1; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git tag "$TAG"
+            git push origin "$TAG" || true
+          fi
       - name: Upload GitHub Release Archive
         uses: softprops/action-gh-release@v3
         with:
