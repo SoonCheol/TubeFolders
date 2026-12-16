@@ -1,0 +1,63 @@
+{
+  "manifest_version": 3,
+  "name": "__MSG_extName__",
+  "short_name": "TubeFolders",
+  "description": "__MSG_extDescription__",
+  "version": "1.0.0",
+  "default_locale": "ru",
+  "icons": {
+    "16": "assets/icon16.png",
+    "32": "assets/icon32.png",
+    "48": "assets/icon48.png",
+    "128": "assets/icon128.png"
+  },
+  "action": {
+    "default_popup": "src/popup/popup.html",
+    "default_icon": {
+      "16": "assets/icon16.png",
+      "32": "assets/icon32.png",
+      "48": "assets/icon48.png",
+      "128": "assets/icon128.png"
+    },
+    "default_title": "__MSG_extName__"
+  },
+  "options_page": "src/manager/manager.html",
+  "permissions": [
+    "storage",
+    "alarms",
+    "contextMenus"
+  ],
+  "host_permissions": [
+    "https://www.youtube.com/*"
+  ],
+  "optional_host_permissions": [
+    "https://api.github.com/*"
+  ],
+  "background": {
+    "service_worker": "src/background/service_worker.js"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "https://www.youtube.com/*"
+      ],
+      "js": [
+        "src/shared/i18n.js",
+        "src/shared/models.js",
+        "src/shared/youtubeParser.js",
+        "src/shared/storage.js",
+        "src/content/domUtils.js",
+        "src/content/folderPicker.js",
+        "src/content/sidebar.js",
+        "src/content/feedFilter.js",
+        "src/content/channelsPage.js",
+        "src/content/channelBadge.js",
+        "src/content/main.js"
+      ],
+      "css": [
+        "src/content/content.css"
+      ],
+      "run_at": "document_idle"
+    }
+  ]
+}
