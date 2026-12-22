@@ -336,7 +336,7 @@
   ];
 
   const DEFAULT_SETTINGS = {
-    language: 'ru',
+    language: 'ko',
     multiFolderMode: false,
     hideFolderedInSidebar: false,
     showSidebarFolders: true,
