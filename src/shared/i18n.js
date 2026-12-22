@@ -2535,12 +2535,12 @@
   };
 
   function normalizeLang(code) {
-    if (!code || typeof code !== 'string') return 'ru';
+    if (!code || typeof code !== 'string') return 'ko';
     const raw = code.trim().replace(/_/g, '-').toLowerCase();
     if (DICT[raw]) return raw;
     const base = raw.split('-')[0];
     if (DICT[base]) return base;
-    return 'ru';
+    return 'ko';
   }
 
   function getLang(settings) {
