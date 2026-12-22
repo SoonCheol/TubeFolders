@@ -62,7 +62,7 @@ test('normalizeLang, getLang, t() interpolation, and starter presets work across
     ['zh_CN', 'zh'],
     ['zh-TW', 'zh'],
     ['hi-IN', 'hi'],
-    ['xx-UNKNOWN', 'ru']
+    ['xx-UNKNOWN', 'ko']
   ];
   for (const [input, expected] of localeMappings) {
     assert.equal(I18n.normalizeLang(input), expected);
