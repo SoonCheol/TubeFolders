@@ -509,3 +509,44 @@ test('sanitizeAndMigrateState repairs malformed states and sync chunks guard err
     ]
   );
 });
+
+
+test('YouTube AI result import preserves existing memberships and adds review folder', () => {
+  let state = Models.createDefaultState();
+  const existing = Models.createFolder(state, { name: '기존 폴더' });
+  state = Models.moveChannelToFolder(
+    existing.state,
+    'UCAAAAAAAAAAAAAAAAAAAAAA',
+    existing.folder.id
+  );
+
+  const payload = {
+    format: 'yt-sub-manager-ai-result-v1',
+    groups: [
+      { title: 'IT·컴퓨터·AI', members: ['UCAAAAAAAAAAAAAAAAAAAAAA', 'UCBBBBBBBBBBBBBBBBBBBBBB'] },
+      { title: '음악', members: ['UCBBBBBBBBBBBBBBBBBBBBBB'] }
+    ],
+    review: ['UCCCCCCCCCCCCCCCCCCCCCC']
+  };
+
+  const result = Models.importFromText(state, JSON.stringify(payload), 'youtube-ai-result.json');
+  assert.equal(result.format, 'youtube-ai-result');
+  assert.equal(result.foldersAdded, 3);
+  assert.equal(result.channelsAdded, 2);
+  assert.equal(result.channelsTotal, 3);
+  assert.equal(result.reviewChannels, 1);
+  assert.equal(result.state.settings.multiFolderMode, true);
+
+  const existingFolder = result.state.folders.find((f) => f.name === '기존 폴더');
+  const itFolder = result.state.folders.find((f) => f.name === 'IT·컴퓨터·AI');
+  const musicFolder = result.state.folders.find((f) => f.name === '음악');
+  const reviewFolder = result.state.folders.find((f) => f.name === '검토 필요');
+
+  assert.deepEqual(result.state.folderChannels[existingFolder.id], ['UCAAAAAAAAAAAAAAAAAAAAAA']);
+  assert.deepEqual(result.state.folderChannels[itFolder.id], [
+    'UCAAAAAAAAAAAAAAAAAAAAAA',
+    'UCBBBBBBBBBBBBBBBBBBBBBB'
+  ]);
+  assert.deepEqual(result.state.folderChannels[musicFolder.id], ['UCBBBBBBBBBBBBBBBBBBBBBB']);
+  assert.deepEqual(result.state.folderChannels[reviewFolder.id], ['UCCCCCCCCCCCCCCCCCCCCCC']);
+});
