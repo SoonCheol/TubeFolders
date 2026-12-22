@@ -1640,65 +1640,6 @@
     };
   }
 
-  function parseYouTubeAiResult(prevState, parsed) {
-    if (!parsed || parsed.format !== 'yt-sub-manager-ai-result-v1' || !Array.isArray(parsed.groups)) {
-      throw new Error('Invalid YouTube AI result format');
-    }
-
-    let state = cloneState(prevState);
-    // This import adds memberships; it must not remove a channel from its existing folders.
-    state.settings.multiFolderMode = true;
-
-    const beforeCount = Object.keys(state.channels || {}).length;
-    const touchedChannels = new Set();
-    let foldersAdded = 0;
-
-    function getOrCreateFolder(name) {
-      const cleanName = String(name || '').trim();
-      if (!cleanName || !isSafeKey(cleanName)) return null;
-      let folder = state.folders.find((f) => f.name.trim().toLowerCase() === cleanName.toLowerCase());
-      if (!folder) {
-        const created = createFolder(state, { name: cleanName });
-        state = created.state;
-        folder = created.folder;
-        foldersAdded++;
-      }
-      return folder;
-    }
-
-    function addMembers(folder, members) {
-      if (!folder || !Array.isArray(members)) return;
-      for (const rawId of members) {
-        if (typeof rawId !== 'string') continue;
-        const parsedChannel = parseChannelIdentifier(rawId);
-        if (!parsedChannel || !parsedChannel.channelId) continue;
-        const keyBefore = resolveChannelKey(state, parsedChannel.channelId);
-        state = moveChannelToFolder(state, parsedChannel.channelId, folder.id);
-        const keyAfter = keyBefore || resolveChannelKey(state, parsedChannel.channelId);
-        if (keyAfter) touchedChannels.add(keyAfter);
-      }
-    }
-
-    for (const group of parsed.groups) {
-      if (!group || typeof group.title !== 'string' || !Array.isArray(group.members)) continue;
-      addMembers(getOrCreateFolder(group.title), group.members);
-    }
-
-    const reviewMembers = Array.isArray(parsed.review) ? parsed.review : [];
-    if (reviewMembers.length) {
-      addMembers(getOrCreateFolder('검토 필요'), reviewMembers);
-    }
-
-    return {
-      state,
-      format: 'youtube-ai-result',
-      foldersAdded,
-      channelsAdded: Math.max(0, Object.keys(state.channels || {}).length - beforeCount),
-      channelsTotal: touchedChannels.size,
-      reviewChannels: reviewMembers.length
-    };
-  }
-
   function parsePocketTubeJson(prevState, parsed) {
     let state = cloneState(prevState);
     const groupsObj = {};
@@ -1793,10 +1734,6 @@
     const parsed = JSON.parse(trimmed);
     if (!parsed || typeof parsed !== 'object') {
       throw new Error('Invalid JSON structure');
-    }
-
-    if (parsed.format === 'yt-sub-manager-ai-result-v1') {
-      return parseYouTubeAiResult(prevState, parsed);
     }
 
     const isNativeTubeFolders =
